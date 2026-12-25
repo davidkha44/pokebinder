@@ -26,4 +26,4 @@ Ces ressources sont dans un dépôt séparé, `aws-account`, appliqué depuis un
 ## Conséquences
 
 - Un nouveau projet demande deux étapes : son rôle dans `aws-account`, puis ses ressources dans son dépôt.
-- L'état de `aws-account` est pour l'instant sur le PC. Il doit être déplacé dans S3, pour ne pas être perdu avec lui.
+- Les états Terraform de tous les projets sont dans un bucket S3 privé, `dk-perso-terraform-state`, un fichier par projet. Ils ne sont donc pas perdus avec le PC.

@@ -2,7 +2,7 @@
 
 Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéciales par thème, comme dans un classeur. Usage strictement personnel : un seul utilisateur. Cible principale : un téléphone Android. Elle doit aussi s'ouvrir sur PC, avec la même interface mobile.
 
-État au 25 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, rien dans `api/` ni `infra/`. Alerte de budget créée sur AWS depuis le dépôt `aws-account`. Mets ce fichier à jour quand une décision change.
+État au 25 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, rien dans `api/` ni `infra/`. Alerte de budget et stockage des états Terraform créés sur AWS depuis le dépôt `aws-account`. Mets ce fichier à jour quand une décision change.
 
 ## Comment travailler
 
@@ -100,7 +100,7 @@ Cette architecture est validée. Aucune ressource de l'appli n'est encore créé
 | Infra | Terraform | Relisible, recréable, et utile hors d'AWS, contrairement à CDK |
 | CI/CD | GitHub Actions | Intégré à GitHub : les tests d'abord, la mise en ligne s'ils passent |
 
-Un seul dépôt pour l'appli, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. Ce qui est commun à tous les projets (budget, puis stockage des états Terraform et rôles GitHub) est dans un dépôt voisin, `../aws-account`, lancé depuis le PC (`docs/decisions/0005-depot-aws-account.md`). Les ressources de pokebinder seront déployées par GitHub Actions. TypeScript partout, pour n'avoir qu'un langage à apprendre.
+Un seul dépôt pour l'appli, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. Ce qui est commun à tous les projets (budget, stockage des états Terraform dans le bucket `dk-perso-terraform-state`, puis rôles GitHub) est dans un dépôt voisin, `../aws-account`, lancé depuis le PC (`docs/decisions/0005-depot-aws-account.md`). Les ressources de pokebinder seront déployées par GitHub Actions. TypeScript partout, pour n'avoir qu'un langage à apprendre.
 
 On ne stocke que les thèmes, la place des cartes et celles qui sont possédées. Les données des cartes restent chez TCGdex.
 
@@ -108,7 +108,7 @@ On ne stocke que les thèmes, la place des cartes et celles qui sont possédées
 
 ### Ordre proposé
 
-1. AWS en Terraform : l'alerte de budget à 1 $ (faite), puis dans `aws-account` le stockage des états et le rôle GitHub, puis dans `infra/` la base de données, la connexion et l'API.
+1. AWS en Terraform : l'alerte de budget à 1 $ et le stockage des états (faits), puis dans `aws-account` le rôle GitHub, puis dans `infra/` la base de données, la connexion et l'API.
 2. Les écrans des thèmes, branchés sur l'API.
 3. L'hébergement et la mise en ligne de l'appli.
 4. Le scan.
