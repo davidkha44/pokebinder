@@ -2,7 +2,7 @@
 
 Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéciales par thème, comme dans un classeur. Usage strictement personnel : un seul utilisateur. Cible principale : un téléphone Android. Elle doit aussi s'ouvrir sur PC, avec la même interface mobile.
 
-État au 25 décembre 2026 : dossiers vides, aucun code écrit. Mets ce fichier à jour quand une décision change.
+État au 25 décembre 2026 : squelette Vite créé dans `app/` (un seul écran avec le titre), rien dans `api/` ni `infra/`. Mets ce fichier à jour quand une décision change.
 
 ## Comment travailler
 
@@ -11,6 +11,8 @@ Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéc
 - Avance par petites étapes, faciles à comprendre et à refaire. Pour AWS, Terraform et la CI, explique chaque nouvelle notion et chaque commande avant de la lancer.
 - Demande l'accord de l'utilisateur avant tout `terraform apply` ou `destroy`, et avant toute action qui coûte de l'argent ou supprime des données.
 - Consigne chaque décision importante dans `docs/decisions/NNNN-titre.md` : contexte, choix, pourquoi, alternatives, conséquences.
+- Dans les `package.json`, mets des versions exactes, sans `^` ni `~` (`app/.npmrc` le fait à l'installation).
+- Écris les composants React en fonctions fléchées : `const App = () => …`.
 - N'ajoute pas de fonctionnalité non demandée. L'appli a été simplifiée plusieurs fois (voir « Hors périmètre »).
 
 ## Structure
@@ -80,7 +82,7 @@ Elle montre aussi un écran Réglages avec un champ « Clé Gemini ». Ne le rep
 
 ## Architecture
 
-Cette architecture est validée. Rien n'est encore créé sur AWS. Les choix plus fins (Vite, bibliothèques, région, format des tables, méthode de déploiement) restent à faire avec l'utilisateur.
+Cette architecture est validée. Rien n'est encore créé sur AWS. Vite est retenu pour l'appli (`docs/decisions/0001-vite.md`). Les autres choix plus fins (bibliothèques, région, format des tables, méthode de déploiement) restent à faire avec l'utilisateur.
 
 | Rôle | Choix | Pourquoi |
 |---|---|---|
