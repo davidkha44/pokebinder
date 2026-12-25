@@ -10,7 +10,6 @@ Appli web pour ranger ses cartes Pokémon illustrées et spéciales par thème, 
 - **Manquantes** : une carte ajoutée à un thème est manquante par défaut. Toucher « Je l'ai » la marque comme possédée.
 - **Scanner** : prendre une carte en photo pour la retrouver, puis la cocher ou l'ajouter à un thème.
 - **Recherche** : par nom ou par série, avec des filtres par rareté et par illustrateur.
-- **Hors ligne** : consulter ses thèmes et ses cartes manquantes sans réseau.
 
 Les cartes sont en français. L'appli se limite à 15 raretés : les illustrées et spéciales, et les cartes 1, 2 et 3 étoiles de TCG Pocket.
 
@@ -38,15 +37,15 @@ L'appli interroge TCGdex directement. Le serveur ne s'occupe que des thèmes et 
 ```
 app/                 l'appli
 api/                 le serveur (fonctions Lambda)
-infra/               AWS décrit en code (Terraform)
+infra/               les ressources AWS de l'appli (Terraform)
 .github/workflows/   tests et mise en ligne automatiques
 docs/decisions/      chaque choix technique et son pourquoi
 ```
 
 ## Étapes
 
-1. L'appli seule, avec les données sur le téléphone.
-2. L'infrastructure AWS, la connexion et la synchronisation.
+1. L'infrastructure AWS : base de données, connexion et API.
+2. Les écrans des thèmes, branchés sur l'API, puis la mise en ligne.
 3. Le scan.
 
 Les règles détaillées, les écrans et les raisons de chaque choix sont dans [CLAUDE.md](CLAUDE.md).

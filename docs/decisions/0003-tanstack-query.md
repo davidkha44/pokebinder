@@ -24,4 +24,4 @@ TanStack Query (`@tanstack/react-query`), utilisé dans `app/src/modules/cards/a
 ## Conséquences
 
 - Une dépendance de plus dans l'appli.
-- La mémoire est perdue à la fermeture de l'appli. Ce n'est pas le stockage hors ligne des thèmes, qui reste à choisir.
+- La mémoire est perdue à la fermeture de l'appli. Les thèmes, eux, sont enregistrés sur le serveur (voir 0004).

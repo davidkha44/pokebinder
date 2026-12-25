@@ -2,7 +2,7 @@
 
 Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéciales par thème, comme dans un classeur. Usage strictement personnel : un seul utilisateur. Cible principale : un téléphone Android. Elle doit aussi s'ouvrir sur PC, avec la même interface mobile.
 
-État au 25 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, rien dans `api/` ni `infra/`. Mets ce fichier à jour quand une décision change.
+État au 25 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, rien dans `api/` ni `infra/`. Alerte de budget créée sur AWS depuis le dépôt `aws-account`. Mets ce fichier à jour quand une décision change.
 
 ## Comment travailler
 
@@ -23,7 +23,7 @@ Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéc
 ```
 app/                 l'appli (React + TypeScript)
 api/                 le serveur (fonctions Lambda, TypeScript)
-infra/               AWS décrit en code (Terraform)
+infra/               les ressources AWS de l'appli (Terraform)
 .github/workflows/   tests et mise en ligne automatiques (GitHub Actions)
 docs/decisions/      chaque choix et son pourquoi
 ```
@@ -52,7 +52,7 @@ La branche principale s'appelle `master`, pas `main` : attention aux déclencheu
 
 ### Hors périmètre
 
-Volontairement écarté : prix, état des cartes, versions JP et CH, tri par couleur, fiche détaillée d'une carte, statut « À ranger », effet holographique.
+Volontairement écarté : prix, état des cartes, versions JP et CH, tri par couleur, fiche détaillée d'une carte, statut « À ranger », effet holographique, utilisation hors ligne.
 
 ## Écrans et parcours
 
@@ -85,12 +85,12 @@ Elle montre aussi un écran Réglages avec un champ « Clé Gemini ». Ne le rep
 
 ## Architecture
 
-Cette architecture est validée. Rien n'est encore créé sur AWS. Vite est retenu pour l'appli (`docs/decisions/0001-vite.md`). Les autres choix plus fins (bibliothèques, région, format des tables, méthode de déploiement) restent à faire avec l'utilisateur.
+Cette architecture est validée. Aucune ressource de l'appli n'est encore créée sur AWS. Vite est retenu pour l'appli (`docs/decisions/0001-vite.md`). La région AWS est Paris (`eu-west-3`). Les autres choix plus fins (bibliothèques, format des tables, méthode de déploiement) restent à faire avec l'utilisateur.
 
 | Rôle | Choix | Pourquoi |
 |---|---|---|
 | Appli | PWA React + TypeScript | Une seule appli pour Android et PC, sans passer par un store |
-| Données hors ligne | Copie des thèmes sur le téléphone | Consulter les cartes manquantes en boutique, sans réseau |
+| Données des thèmes | Sur le serveur uniquement (`docs/decisions/0004-serveur-d-abord.md`) | Pas de synchronisation à coder, et rien à perdre avec le téléphone |
 | Cartes et images | TCGdex, appelé par l'appli | Gratuit, sans clé, bonne couverture en français |
 | Fichiers de l'appli | S3 + CloudFront | HTTPS, obligatoire pour une PWA, et aucun serveur à gérer |
 | Connexion | Cognito | Évite de coder l'authentification |
@@ -100,7 +100,7 @@ Cette architecture est validée. Rien n'est encore créé sur AWS. Vite est rete
 | Infra | Terraform | Relisible, recréable, et utile hors d'AWS, contrairement à CDK |
 | CI/CD | GitHub Actions | Intégré à GitHub : les tests d'abord, la mise en ligne s'ils passent |
 
-Un seul dépôt, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. TypeScript partout, pour n'avoir qu'un langage à apprendre.
+Un seul dépôt pour l'appli, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. Ce qui est commun à tous les projets (budget, puis stockage des états Terraform et rôles GitHub) est dans un dépôt voisin, `../aws-account`, lancé depuis le PC (`docs/decisions/0005-depot-aws-account.md`). Les ressources de pokebinder seront déployées par GitHub Actions. TypeScript partout, pour n'avoir qu'un langage à apprendre.
 
 On ne stocke que les thèmes, la place des cartes et celles qui sont possédées. Les données des cartes restent chez TCGdex.
 
@@ -108,15 +108,16 @@ On ne stocke que les thèmes, la place des cartes et celles qui sont possédées
 
 ### Ordre proposé
 
-1. L'appli seule, avec les données sur le téléphone.
-2. AWS en Terraform : une alerte de budget à 1 $ d'abord, puis l'hébergement, la connexion et la synchronisation.
-3. Le scan.
+1. AWS en Terraform : l'alerte de budget à 1 $ (faite), puis dans `aws-account` le stockage des états et le rôle GitHub, puis dans `infra/` la base de données, la connexion et l'API.
+2. Les écrans des thèmes, branchés sur l'API.
+3. L'hébergement et la mise en ligne de l'appli.
+4. Le scan.
 
 **Plus tard (décidé, sans date)** : une API de cartes maison remplacera l'appel direct à TCGdex. L'appli lit TCGdex en direct d'ici là. Ne commence pas cette API sans demande.
 
 **Accès aux cartes** (`docs/decisions/0002-module-cartes.md`) : seul `app/src/modules/cards/api/tcgdexApi.ts` appelle TCGdex. Les écrans utilisent `app/src/modules/cards/api/cardQueries.ts`, avec TanStack Query (`0003-tanstack-query.md`). Le jour du changement d'API, seuls `tcgdexApi.ts` et `tcgdexTypes.ts` sont à remplacer.
 
-Le compte AWS existe déjà. S'il est sur l'offre gratuite des nouveaux comptes, elle dure 6 mois au maximum : à vérifier.
+Le compte AWS existe déjà. Utilise le profil `perso` (utilisateur IAM `dk-admin`, connexion par `aws login --profile perso`), jamais root. S'il est sur l'offre gratuite des nouveaux comptes, elle dure 6 mois au maximum : à vérifier.
 
 ## TCGdex
 
