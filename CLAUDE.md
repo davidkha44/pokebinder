@@ -2,7 +2,7 @@
 
 Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéciales par thème, comme dans un classeur. Usage strictement personnel : un seul utilisateur. Cible principale : un téléphone Android. Elle doit aussi s'ouvrir sur PC, avec la même interface mobile.
 
-État au 25 décembre 2026 : squelette Vite créé dans `app/` (un seul écran avec le titre), rien dans `api/` ni `infra/`. Mets ce fichier à jour quand une décision change.
+État au 25 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, rien dans `api/` ni `infra/`. Mets ce fichier à jour quand une décision change.
 
 ## Comment travailler
 
@@ -13,6 +13,9 @@ Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéc
 - Consigne chaque décision importante dans `docs/decisions/NNNN-titre.md` : contexte, choix, pourquoi, alternatives, conséquences.
 - Dans les `package.json`, mets des versions exactes, sans `^` ni `~` (`app/.npmrc` le fait à l'installation).
 - Écris les composants React en fonctions fléchées : `const App = () => …`.
+- Range le code de l'appli par module (`src/modules/cards/`, puis `themes/`…). Dans chaque module : `api/`, `components/`, `pages/`, `types/`, `utils/`, `constants/`. Ne crée un dossier que quand il sert.
+- Mets toujours des accolades aux `if` et `else`, même pour une seule ligne (règle `curly` du linter).
+- Donne aux fichiers un suffixe selon leur rôle : `Types` pour les types (`cardTypes.ts`), `Api` pour les appels réseau (`tcgdexApi.ts`), `Queries` pour TanStack Query (`cardQueries.ts`), `Utils` pour les petites fonctions (`cardUtils.ts`), `Constants` pour les valeurs fixes (`rarityConstants.ts`).
 - N'ajoute pas de fonctionnalité non demandée. L'appli a été simplifiée plusieurs fois (voir « Hors périmètre »).
 
 ## Structure
@@ -111,7 +114,7 @@ On ne stocke que les thèmes, la place des cartes et celles qui sont possédées
 
 **Plus tard (décidé, sans date)** : une API de cartes maison remplacera l'appel direct à TCGdex. L'appli lit TCGdex en direct d'ici là. Ne commence pas cette API sans demande.
 
-**Proposition, à confirmer** : regrouper tous les appels à TCGdex dans un seul module d'accès aux cartes dans `app/`, avec des types propres à l'appli. Les écrans n'appellent jamais TCGdex eux-mêmes, donc le jour du changement, seul ce module est à modifier.
+**Accès aux cartes** (`docs/decisions/0002-module-cartes.md`) : seul `app/src/modules/cards/api/tcgdexApi.ts` appelle TCGdex. Les écrans utilisent `app/src/modules/cards/api/cardQueries.ts`, avec TanStack Query (`0003-tanstack-query.md`). Le jour du changement d'API, seuls `tcgdexApi.ts` et `tcgdexTypes.ts` sont à remplacer.
 
 Le compte AWS existe déjà. S'il est sur l'offre gratuite des nouveaux comptes, elle dure 6 mois au maximum : à vérifier.
 
@@ -122,6 +125,7 @@ Base : `https://api.tcgdex.net/v2/fr`. Pas de clé, appels autorisés depuis le 
 - `/cards?name=poussacha&rarity=eq:Illustration rare` : recherche par nom et rareté (à encoder dans l'URL).
 - `/cards?localId=166&name=bulbizarre` : retrouve la carte scannée. N'écris pas `localId=eq:166`, qui ne renvoie rien.
 - `/cards/sv03.5-166` : détail d'une carte, avec sa rareté et sa série. Les listes ne donnent que `id`, `localId`, `name` et `image`.
+- **Les accents comptent** : `name=evoli` ne trouve pas « Évoli ». La recherche par nom de l'appli se fait donc sur la liste déjà chargée (`app/src/modules/cards/utils/cardUtils.ts`).
 - `/rarities` : les raretés en français.
 - **Images** : `image` est une adresse incomplète, à terminer par la qualité et le format, par exemple `/high.webp` ou `/low.webp`. Le champ peut être absent : sur les 15 raretés retenues, environ 10 % des cartes n'ont pas d'image (4 sur 10 pour TCG Pocket, et aucune image pour « Dresseur Full Art »). Affiche alors l'emplacement avec le nom et le numéro.
 - **Raretés retenues**, avec les noms exacts de l'API (3 435 cartes) :
