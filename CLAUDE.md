@@ -2,7 +2,7 @@
 
 Appli web installable (PWA) pour ranger des cartes Pokémon illustrées et spéciales par thème, comme dans un classeur. Usage strictement personnel : un seul utilisateur. Cible principale : un téléphone Android. Elle doit aussi s'ouvrir sur PC, avec la même interface mobile.
 
-État au 29 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, table DynamoDB `pokebinder` créée depuis `infra/` (lancé depuis le PC, vide), déploiement par GitHub Actions pas encore en place, rien dans `api/`. Alerte de budget, stockage des états Terraform et rôle GitHub `pokebinder-deploy` créés sur AWS depuis le dépôt `aws-account`. Connexion de GitHub Actions à AWS testée (`docs/oidc-github-aws.md`). Mets ce fichier à jour quand une décision change.
+État au 30 décembre 2026 : squelette Vite et module d'accès aux cartes (`app/src/modules/cards/`) créés, un seul écran avec le titre, table DynamoDB `pokebinder` créée depuis `infra/` (lancé depuis le PC, vide), workflow de déploiement de `infra/` écrit (`docs/decisions/0007-deploiement-infra.md`), rien dans `api/`. Alerte de budget, stockage des états Terraform et rôle GitHub `pokebinder-deploy` créés sur AWS depuis le dépôt `aws-account`. Connexion de GitHub Actions à AWS testée (`docs/oidc-github-aws.md`). Mets ce fichier à jour quand une décision change.
 
 ## Comment travailler
 
@@ -85,7 +85,7 @@ Elle montre aussi un écran Réglages avec un champ « Clé Gemini ». Ne le rep
 
 ## Architecture
 
-Cette architecture est validée. Seule la table DynamoDB est créée sur AWS. Vite est retenu pour l'appli (`docs/decisions/0001-vite.md`). La région AWS est Paris (`eu-west-3`). Les autres choix plus fins (bibliothèques, méthode de déploiement) restent à faire avec l'utilisateur.
+Cette architecture est validée. Seule la table DynamoDB est créée sur AWS. Vite est retenu pour l'appli (`docs/decisions/0001-vite.md`). La région AWS est Paris (`eu-west-3`). Les autres choix plus fins (bibliothèques, mise en ligne de l'appli) restent à faire avec l'utilisateur.
 
 | Rôle | Choix | Pourquoi |
 |---|---|---|
@@ -100,7 +100,7 @@ Cette architecture est validée. Seule la table DynamoDB est créée sur AWS. Vi
 | Infra | Terraform | Relisible, recréable, et utile hors d'AWS, contrairement à CDK |
 | CI/CD | GitHub Actions | Intégré à GitHub : les tests d'abord, la mise en ligne s'ils passent |
 
-Un seul dépôt pour l'appli, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. Ce qui est commun à tous les projets (budget, stockage des états Terraform dans le bucket `dk-perso-terraform-state`, rôles GitHub) est dans un dépôt voisin, `../aws-account`, lancé depuis le PC (`docs/decisions/0005-depot-aws-account.md`). Les ressources de pokebinder seront déployées par GitHub Actions. TypeScript partout, pour n'avoir qu'un langage à apprendre.
+Un seul dépôt pour l'appli, car une seule personne y travaille et un même changement peut toucher l'appli, le serveur et l'infra. Ce qui est commun à tous les projets (budget, stockage des états Terraform dans le bucket `dk-perso-terraform-state`, rôles GitHub) est dans un dépôt voisin, `../aws-account`, lancé depuis le PC (`docs/decisions/0005-depot-aws-account.md`). Les ressources de pokebinder sont déployées par GitHub Actions : un push affiche le plan, le bouton « Run workflow » l'applique (`docs/decisions/0007-deploiement-infra.md`). TypeScript partout, pour n'avoir qu'un langage à apprendre.
 
 On ne stocke que les thèmes, la place des cartes et celles qui sont possédées. Les données des cartes restent chez TCGdex.
 

@@ -1,0 +1,65 @@
+# Compare infra/ à AWS à chaque push. Ne modifie AWS que si on le lance à la main.
+name: Infra
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - infra/**
+      - .github/workflows/infra.yml
+  # Bouton « Run workflow » de l'onglet Actions : applique les changements.
+  workflow_dispatch:
+
+# Lire le code, et demander le jeton OIDC. Rien d'autre.
+permissions:
+  contents: read
+  id-token: write
+
+# Une seule exécution à la fois. Ne coupe jamais un apply en cours.
+concurrency:
+  group: infra
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Même version que dans infra/versions.tf.
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.8
+          terraform_wrapper: false
+
+      - name: Vérifier la mise en forme
+        run: terraform fmt -check -diff
+
+      # Échange le jeton GitHub contre des clés AWS temporaires.
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-3
+          mask-aws-account-id: true
+
+      - name: Préparer Terraform
+        run: terraform init
+
+      - name: Vérifier la configuration
+        run: terraform validate
+
+      - name: Afficher les changements prévus
+        run: terraform plan -out=infra.tfplan
+
+      - name: Appliquer les changements
+        if: github.event_name == 'workflow_dispatch'
+        run: terraform apply infra.tfplan
